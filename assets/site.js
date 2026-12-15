@@ -217,18 +217,28 @@
     const canvas = $('#constellation');
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
-    let frame, points, width, height, color;
+    let frame, color;
+    let width = canvas.width = root.clientWidth || 1;
+    let height = canvas.height = root.clientHeight || 1;
+    const points = Array.from({length: 44}, () => ({
+      x: Math.random() * width, y: Math.random() * height,
+      vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22
+    }));
     function resize() {
-      width = canvas.width = canvas.offsetWidth;
-      height = canvas.height = canvas.offsetHeight;
-      points = Array.from({length: 44}, () => ({
-        x: Math.random() * width, y: Math.random() * height,
-        vx: (Math.random() - .5) * .22, vy: (Math.random() - .5) * .22
-      }));
+      const w = root.clientWidth, h = root.clientHeight;
+      if (!w || !h || (w === width && h === height)) return;
+      // Only move the centers. Radii, strokes and connection lengths stay in CSS pixels.
+      for (const p of points) {
+        p.x *= w / width;
+        p.y *= h / height;
+      }
+      width = canvas.width = w;
+      height = canvas.height = h;
     }
     function draw() {
       ctx.clearRect(0, 0, width, height);
       ctx.fillStyle = ctx.strokeStyle = color;
+      ctx.lineWidth = 1;
       for (const p of points) {
         p.x += p.vx;
         p.y += p.vy;
@@ -257,10 +267,10 @@
       cancelAnimationFrame(frame);
       ctx.clearRect(0, 0, width, height);
       if (reduced.matches || document.hidden) return;
+      resize();
       color = getComputedStyle(root).getPropertyValue('--accent').trim();
       frame = requestAnimationFrame(draw);
     }
-    resize();
     update();
     new MutationObserver(update).observe(root, {attributes: true, attributeFilter: ['data-mode', 'data-accent']});
     document.addEventListener('visibilitychange', update);

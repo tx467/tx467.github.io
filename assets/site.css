@@ -36,7 +36,9 @@ button { border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; 
 ::selection { background: color-mix(in srgb, var(--accent) 23%, transparent); }
 ::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-thumb { background: rgb(128 128 128 / .3); border-radius: 4px; }
-#constellation { position: fixed; inset: 0; width: 100%; height: 100%; opacity: .45; pointer-events: none; }
+/* Use the canvas's intrinsic size so a viewport change never stretches the dots. */
+#constellation { position: fixed; top: 0; left: 0; z-index: 0; opacity: .45; pointer-events: none; }
+[data-mode="dark"] #constellation { opacity: .4; }
 .progress { position: fixed; inset: 0 0 auto; z-index: 3; height: 3px; background: var(--accent); transform: scaleX(0); transform-origin: left; }
 .layout { max-width: 1200px; margin: auto; position: relative; display: grid; grid-template-columns: 320px minmax(0, 1fr); }
 
@@ -71,6 +73,9 @@ main {
   padding: calc(var(--pad) * 1.6) calc(var(--pad) * 1.3) calc(var(--pad) * 2);
   background: radial-gradient(var(--dot) 1px, transparent 1px) 0 0 / 26px 26px;
   min-width: 0;
+}
+@media (min-width: 761px) {
+  main { background-attachment: fixed; }
 }
 section { margin-bottom: calc(var(--space) * 3.2); scroll-margin-top: 40px; }
 h2 { font: 500 calc(22px * var(--scale)) var(--mono); color: var(--accent); letter-spacing: .14em; text-transform: uppercase; margin-bottom: 26px; }
